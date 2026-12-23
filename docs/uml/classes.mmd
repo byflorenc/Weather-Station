@@ -1,0 +1,68 @@
+%%{init: {'theme': 'dark'}}%%
+classDiagram
+    direction LR
+    class ConsoleApp {
+        +run()
+    }
+    class WeatherSystem {
+        +add_station()
+        +measure_all()
+        +save_report()
+    }
+    class StationFactory {
+        +create()
+    }
+    class WeatherStation {
+        +measure()
+    }
+    class SensorComponent {
+        <<abstract>>
+        +read()*
+    }
+    class SensorGroup {
+        +add()
+        +read()
+    }
+    class Sensor {
+        <<abstract>>
+        +read()
+    }
+    class ConcreteSensors["Датчики (Темп / Влажность / Давление / Ветер)"]
+    class Subject {
+        +attach()
+        +notify()
+    }
+    class Observer {
+        <<abstract>>
+        +update()*
+    }
+    class Journal {
+        +update()
+    }
+    class Aggregator {
+        +update()
+    }
+    class ReportExporter {
+        <<abstract>>
+        +export()
+    }
+
+    ConsoleApp *--> WeatherSystem : управляет
+    WeatherSystem ..> StationFactory : создаёт через
+    WeatherSystem o--> WeatherStation : хранит
+    WeatherSystem *--> Journal : ведёт
+    WeatherSystem *--> Aggregator : считает
+    WeatherSystem ..> ReportExporter : экспортирует
+
+    StationFactory ..> WeatherStation : собирает
+    Subject <|-- WeatherStation
+    WeatherStation *--> SensorGroup : содержит
+
+    SensorComponent <|-- SensorGroup
+    SensorComponent <|-- Sensor
+    SensorGroup o--> SensorComponent : объединяет
+    Sensor <|-- ConcreteSensors
+
+    Subject --> Observer : уведомляет
+    Observer <|-- Journal
+    Observer <|-- Aggregator
