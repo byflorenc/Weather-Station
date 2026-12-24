@@ -30,10 +30,9 @@ class TextReportExporter(ReportExporter):
         for s in statistics:
             lines.append(f"{s.name} (замеров: {s.count})")
             lines.append(f"  мин {s.minimum}, макс {s.maximum}, среднее {s.average:.1f} {s.unit}")
-            
+            lines.append("  " + s.bar())    # полоска: визуализация
             lines.append("")
         return "\n".join(lines)
-
 
 class CsvReportExporter(ReportExporter):
     default_filename = "weather-report.csv"

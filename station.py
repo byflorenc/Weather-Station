@@ -4,7 +4,7 @@ from sensors import (SensorGroup, OutdoorTemperatureSensor, IndoorTemperatureSen
 
 
 class WeatherStation(Subject):
-    
+    """Метеостанция. Наследует Subject, поэтому на неё можно подписаться."""
 
     def __init__(self, name):
         super().__init__()
@@ -32,20 +32,13 @@ class WeatherStation(Subject):
         return self._name + "\n" + "\n".join("  " + str(r) for r in self._last)
 
 
-class StationFactory:
-    @staticmethod
-    def create(name, sensor_types):
-        station = WeatherStation(name)
-        temperatures = SensorGroup("Температура")   # вложенная группа
-        for sensor_type in sensor_types:
-            sensor = SensorFactory.create(sensor_type)
-            if sensor_type.startswith("temp-"):
-                temperatures.add(sensor)            # в группу температур
-            else:
-                station.add_sensor(sensor)          # сразу на станцию
-        if temperatures.children:                   # пустую группу не добавляем
-            station.add_sensor(temperatures)        # группа внутри группы
-        return station
+class SensorFactory:
+    _types = {
+        "temp-outdoor": OutdoorTemperatureSensor,
+        "temp-indoor": IndoorTemperatureSensor,
+        "humidity": HumiditySensor,
+        "pressure": PressureSensor,
+        "wind": WindSensor,
     }
 
     @staticmethod
@@ -56,7 +49,7 @@ class StationFactory:
 
     @staticmethod
     def available():
-
+        """Список пар (ключ, название) для меню"""
         return [(key, cls.TITLE) for key, cls in SensorFactory._types.items()]
 
 
@@ -64,6 +57,13 @@ class StationFactory:
     @staticmethod
     def create(name, sensor_types):
         station = WeatherStation(name)
+        temperatures = SensorGroup("Температура")   
         for sensor_type in sensor_types:
-            station.add_sensor(SensorFactory.create(sensor_type))
+            sensor = SensorFactory.create(sensor_type)
+            if sensor_type.startswith("temp-"):
+                temperatures.add(sensor)            
+            else:
+                station.add_sensor(sensor)          
+        if temperatures.children:                  
+            station.add_sensor(temperatures)        
         return station

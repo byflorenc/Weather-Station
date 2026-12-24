@@ -5,18 +5,19 @@ from datetime import datetime
 
 @dataclass
 class Event:
-    """Событие от станции: добавлена станция или сделан замер"""
-    kind: str           
+  
+    kind: str            #
     station_name: str
     readings: list
     time: datetime = field(default_factory=datetime.now)
 
 
-# Наблюдатель
+
 class Observer(ABC):
     @abstractmethod
     def update(self, event):
-        """Вызывается, когда у станции появилось новое событие"""
+        pass
+      
 
 
 class Subject:
@@ -56,7 +57,7 @@ class Journal(Observer):
 
 
 class Statistics:
-    
+    """Статистика по одному датчику: хранит значения и считает мин, макс, среднее"""
 
     def __init__(self, name, unit, range_min, range_max):
         self.name = name
@@ -85,11 +86,14 @@ class Statistics:
         return sum(self._values) / len(self._values)
 
     def bar(self, width=20):
-        return ""
+    
+        share = (self.average - self._range_min) / (self._range_max - self._range_min)
+        filled = round(share * width)
+        return "█" * filled + "░" * (width - filled) + f" диапазон {self._range_min}…{self._range_max}"
 
 
 class Aggregator(Observer):
-    """Подписчик 2: собирает значения всех датчиков со всех станций"""
+    pass
 
     def __init__(self):
         self._stats = {}
