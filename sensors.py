@@ -16,7 +16,7 @@ class Reading:
         return f"{self.name}: {self.value} {self.unit}"
 
 
-# Компоновщик: общий контракт для датчика и для группы датчиков
+
 class SensorComponent(ABC):
     @abstractmethod
     def read(self):
@@ -48,7 +48,7 @@ class Sensor(SensorComponent, ABC):
         return self._value
 
     def _random_step(self, share):
-        # случайный шаг не больше share от всего диапазона датчика
+
         return (random.random() - 0.5) * (self._max - self._min) * share
 
     @abstractmethod
@@ -110,7 +110,7 @@ class WindSensor(Sensor):
         super().__init__(self.TITLE, "м/с", 0, 20)
 
     def _next_value(self):
-        # иногда бывают резкие порывы
+       
         if random.random() < 0.2:
             return self._value + self._random_step(0.5)
         return self._value + self._random_step(0.05)
