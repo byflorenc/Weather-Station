@@ -32,13 +32,20 @@ class WeatherStation(Subject):
         return self._name + "\n" + "\n".join("  " + str(r) for r in self._last)
 
 
-class SensorFactory:
-    _types = {
-        "temp-outdoor": OutdoorTemperatureSensor,
-        "temp-indoor": IndoorTemperatureSensor,
-        "humidity": HumiditySensor,
-        "pressure": PressureSensor,
-        "wind": WindSensor,
+class StationFactory:
+    @staticmethod
+    def create(name, sensor_types):
+        station = WeatherStation(name)
+        temperatures = SensorGroup("Температура")   # вложенная группа
+        for sensor_type in sensor_types:
+            sensor = SensorFactory.create(sensor_type)
+            if sensor_type.startswith("temp-"):
+                temperatures.add(sensor)            # в группу температур
+            else:
+                station.add_sensor(sensor)          # сразу на станцию
+        if temperatures.children:                   # пустую группу не добавляем
+            station.add_sensor(temperatures)        # группа внутри группы
+        return station
     }
 
     @staticmethod
